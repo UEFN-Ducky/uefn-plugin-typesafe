@@ -32,7 +32,10 @@ def _as_map(raw: Any) -> dict[str, str]:
 
 def list_installed_criteria() -> dict[str, str]:
     try:
-        from frontend.agent_profiles import list_agent_profiles_available
+        try:
+            from backend.plugin_api import list_agent_profiles_available
+        except ImportError:  # app older than backend.plugin_api
+            from frontend.agent_profiles import list_agent_profiles_available
 
         rows = list_agent_profiles_available() or []
     except Exception:

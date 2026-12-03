@@ -31,7 +31,10 @@ def api_key(explicit: str = "") -> str:
     if (explicit or "").strip():
         return explicit.strip()
     try:
-        from backend.agent.secrets import get_key, set_key
+        try:
+            from backend.plugin_api import get_key, set_key
+        except ImportError:  # app older than backend.plugin_api
+            from backend.agent.secrets import get_key, set_key
 
         current = (get_key(SECRET_KEY) or "").strip()
         if current:
@@ -50,7 +53,10 @@ def api_key(explicit: str = "") -> str:
 
 def default_model() -> str:
     try:
-        from frontend.ui_web.plugin_host_api import prefs_all_get
+        try:
+            from backend.plugin_api import prefs_all_get
+        except ImportError:  # app older than backend.plugin_api
+            from frontend.ui_web.plugin_host_api import prefs_all_get
 
         slot = (prefs_all_get() or {}).get(PLUGIN_ID) or {}
         model = str(slot.get("model") or "").strip()
